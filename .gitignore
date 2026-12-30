@@ -1,0 +1,24 @@
+# FORGE: Lindungi kredensial lokal MCP (PAT, DB password, API key) dari commit Git
+.agents/mcp_config.json
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+
+# Backend CodeIgniter 4 runtime & dependencies
+backend/vendor/
+backend/writable/cache/*
+!backend/writable/cache/index.html
+!backend/writable/cache/.htaccess
+backend/writable/debugbar/*
+!backend/writable/debugbar/index.html
+!backend/writable/debugbar/.htaccess
+backend/writable/logs/*
+!backend/writable/logs/index.html
+!backend/writable/logs/.htaccess
+backend/writable/session/*
+!backend/writable/session/index.html
+!backend/writable/session/.htaccess
+backend/writable/uploads/*
+!backend/writable/uploads/index.html
+!backend/writable/uploads/.htaccess

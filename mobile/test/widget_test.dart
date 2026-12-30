@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:laksana_coffee/helpers/currency_formatter.dart';
+import 'package:laksana_coffee/model/login.dart';
+import 'package:laksana_coffee/model/pesanan.dart';
+import 'package:laksana_coffee/model/produk.dart';
+import 'package:laksana_coffee/model/promo.dart';
+import 'package:laksana_coffee/state/cart_notifier.dart';
+import 'package:laksana_coffee/ui/auth/login_page.dart';
+import 'package:laksana_coffee/ui/auth/welcome_page.dart';
+
+void main() {
+  group('Logika Keranjang & Kustomisasi Minuman', () {
+    const dipsy = Produk(
+      id: 2,
+      kodeProduk: 'LC-COF-02',
+      namaProduk: 'Dipsy',
+      kategori: 'Coffee',
+      hargaProduk: 23000,
+      isTersedia: true,
+    );
+
+    const croissant = Produk(
+      id: 10,
+      kodeProduk: 'LC-SNK-01',
+      namaProduk: 'Almond Croissant',
+      kategori: 'Snack',
+      hargaProduk: 23000,
+      isTersedia: true,
+    );
+
+    test('Large menambah Rp5.000 pada minuman dan Snack tidak kena tambahan', () {
+      final cart = CartNotifier();
+      cart.tambahItem(dipsy, size: 'Large', jumlah: 2);
+      cart.tambahItem(croissant, size: 'Large', jumlah: 1);
+
+      // Dipsy Large: (23000 + 5000) * 2 = 56000; Croissant: 23000
+      expect(cart.subtotal, 79000);
+      expect(cart.totalJumlahItem, 3);
+    });
+
+    test('Menu habis tidak dapat masuk ke keranjang', () {
+      final cart = CartNotifier();
+      const habis = Produk(
+        id: 5,
+        namaProduk: 'Rena',
+        kategori: 'Coffee',
+        hargaProduk: 25000,
+        isTersedia: false,
+      );
+      cart.tambahItem(habis);
+      expect(cart.isEmpty, isTrue);
+    });
+  });
+
+  group('Aturan Promo Ganda Non-Stackable & Validasi Saldo E-Wallet', () {
+    const caramel = Produk(
+      id: 3,
+      namaProduk: 'Caramel Machiato',
+      kategori: 'Coffee',
+      hargaProduk: 25000,
+      isTersedia: true,
+    );
+
+    const diskon20 = Promo(
+      id: 1,
+      kodePromo: 'LAKSANA20',
+      judul: 'Promo Laksana Diskon 20%',
+      deskripsi: 'Potongan langsung 20%',
+      tipePromo: 'diskon_persen',
+      nilaiPersen: 20,
+      maksPotongan: 0,
+      minBelanja: 0,
+      berlakuSampai: '2027-12-31',
+    );
+
+    const cashback30 = Promo(
+      id: 2,
+      kodePromo: 'CASHBACK30',
+      judul: 'Cashback 30% s/d 30RB',
+      deskripsi: 'Min. pembelian Rp60.000',
+      tipePromo: 'cashback_persen',
+      nilaiPersen: 30,
+      maksPotongan: 30000,
+      minBelanja: 60000,
+      berlakuSampai: '2027-12-31',
+    );
+
+    test('LAKSANA20 memotong subtotal 20% dan mengganti voucher sebelumnya', () {
+      final cart = CartNotifier();
+      cart.tambahItem(caramel, jumlah: 2); // 50.000
+
+      cart.pilihPromo(cashback30);
+      expect(cart.promoMemenuhiSyarat, isFalse);
+      expect(cart.kekuranganMinimumVoucher, 10000);
+      expect(cart.estimasiCashback, 0);
+
+      // Pilih LAKSANA20 (non-stackable)
+      cart.pilihPromo(diskon20);
+      expect(cart.potonganDiskon, 10000);
+      expect(cart.estimasiCashback, 0);
+      expect(cart.totalBayar, 40000);
+    });
+
+    test('CASHBACK30 aktif di Rp75.000 tanpa memotong total bayar dan cap 30rb', () {
+      final cart = CartNotifier();
+      cart.tambahItem(caramel, jumlah: 3); // 75.000
+      cart.pilihPromo(cashback30);
+
+      expect(cart.promoMemenuhiSyarat, isTrue);
+      expect(cart.estimasiCashback, 22500);
+      expect(cart.potonganDiskon, 0);
+      expect(cart.totalBayar, 75000);
+
+      cart.tambahItem(caramel, jumlah: 3); // total 150.000 -> 30% = 45.000 -> cap 30.000
+      expect(cart.estimasiCashback, 30000);
+    });
+
+    test('Validasi Dine-in wajib nomor meja dan cek kecukupan saldo E-Wallet', () {
+      final cart = CartNotifier();
+      cart.tambahItem(caramel, jumlah: 2); // 50.000
+
+      cart.setCaraMenikmati('Dine-in');
+      expect(cart.bisaBuatPesanan(223000), isFalse); // nomor meja kosong
+
+      cart.setNomorMeja('04');
+      expect(cart.bisaBuatPesanan(223000), isTrue); // OVO Rp223.000 cukup
+      expect(cart.bisaBuatPesanan(30000), isFalse); // DANA Rp30.000 kurang
+    });
+  });
+
+  group('Parsing JSON Model & Format Rupiah', () {
+    test('formatRupiah memformat angka ribuan dengan titik', () {
+      expect(formatRupiah(25000), 'Rp25.000');
+      expect(formatRupiah(1250000, withSpace: true), 'Rp 1.250.000');
+    });
+
+    test('Login.fromJson & Produk.fromJson membaca payload CI4 dengan akurat', () {
+      final login = Login.fromJson({
+        'code': 200,
+        'status': true,
+        'data': {
+          'token': 'abc123',
+          'user': {
+            'id': 2,
+            'nama': 'Barista Laksana',
+            'email': 'barista@laksanacoffee.test',
+            'no_hp': '081200000002',
+            'role': 'barista',
+          },
+        },
+      });
+      expect(login.token, 'abc123');
+      expect(login.user?.role, 'barista');
+
+      final produk = Produk.fromJson({
+        'id': 2,
+        'kode_produk': 'LC-COF-02',
+        'nama_produk': 'Dipsy',
+        'kategori': 'Coffee',
+        'deskripsi': 'Espresso, Avocado',
+        'harga': 23000,
+        'rating': 4.9,
+        'gambar': 'dipsy.png',
+        'is_new': 0,
+        'is_promo': 0,
+        'is_tersedia': 1,
+      });
+      expect(produk.namaProduk, 'Dipsy');
+      expect(produk.hargaProduk, 23000);
+      expect(produk.isTersedia, isTrue);
+
+      final pesanan = PesananModel.fromJson({
+        'id': 1,
+        'kode_order': '#A0124',
+        'nama_pelanggan': 'Kelompok 1',
+        'no_hp_pelanggan': '081234567890',
+        'cara_menikmati': 'Dine-in',
+        'nomor_meja': '04',
+        'metode_pembayaran': 'OVO',
+        'subtotal': 50000,
+        'potongan_diskon': 10000,
+        'estimasi_cashback': 0,
+        'total_bayar': 40000,
+        'status_pesanan': 'Sedang dibuat',
+        'status_pembayaran': 'Lunas',
+        'created_at': '2026-12-31 10:00:00',
+        'items': [],
+      });
+      expect(pesanan.caraMenikmatiLabel, 'Dine-in • Meja 04');
+      expect(pesanan.totalBayar, 40000);
+    });
+  });
+
+  group('Widget Test Halaman Auth Utama', () {
+    testWidgets('WelcomePage menampilkan LAKSANA COFFEE, Sign Up, dan Log-in',
+        (tester) async {
+      final cart = CartNotifier();
+      await tester.pumpWidget(
+        MaterialApp(home: WelcomePage(cart: cart)),
+      );
+      expect(find.text('LAKSANA COFFEE'), findsOneWidget);
+      expect(find.text('Sign Up'), findsOneWidget);
+      expect(find.text('Log-in'), findsOneWidget);
+    });
+
+    testWidgets('LoginPage memvalidasi input kosong saat tombol Masuk ditekan',
+        (tester) async {
+      final cart = CartNotifier();
+      await tester.pumpWidget(
+        MaterialApp(home: LoginPage(cart: cart)),
+      );
+      await tester.tap(find.text('Masuk'));
+      await tester.pump();
+
+      expect(find.text('Email wajib diisi'), findsOneWidget);
+      expect(find.text('Kata sandi wajib diisi'), findsOneWidget);
+    });
+  });
+}
