@@ -135,8 +135,15 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, Color(0xFF7B2E19)],
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.primary,
+                          Color.lerp(
+                            AppColors.primary,
+                            AppColors.borderSelectedDark,
+                            0.35,
+                          )!,
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -299,29 +306,9 @@ class _HomePageState extends State<HomePage> {
                     );
                   }
                   if (snapshot.hasError) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.voucherAlertBg,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Gagal memuat menu. Pastikan server CI4 aktif.',
-                                style: TextStyle(fontSize: 12, color: AppColors.error),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _reload,
-                              child: const Text('Coba lagi'),
-                            ),
-                          ],
-                        ),
-                      ),
+                    return LaksanaErrorState(
+                      message: 'Gagal memuat menu. Pastikan server CI4 aktif.',
+                      onRetry: _reload,
                     );
                   }
 
@@ -348,54 +335,55 @@ class _HomePageState extends State<HomePage> {
                         ...promoProduk.map((p) => _promoCard(p)),
                         const SizedBox(height: 18),
                       ],
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          children: [
-                            const Text(
-                              'Menu Baru!',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const LaksanaNewBadge(),
-                            const Spacer(),
-                            GestureDetector(
-                              onTap: () => widget.onSelectCategory('Baru'),
-                              child: const Text(
-                                'Lihat semua',
+                      if (menuBaru.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Row(
+                            children: [
+                              const Text(
+                                'Menu Baru!',
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textLink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          children: menuBaru
-                              .map(
-                                (p) => Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      right: p == menuBaru.first ? 8 : 0,
-                                      left: p == menuBaru.last ? 8 : 0,
-                                    ),
-                                    child: _newMenuCard(p),
+                              const SizedBox(width: 6),
+                              const LaksanaNewBadge(),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: () => widget.onSelectCategory('Baru'),
+                                child: const Text(
+                                  'Lihat semua',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textLink,
                                   ),
                                 ),
-                              )
-                              .toList(),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Row(
+                            children: List.generate(menuBaru.length, (i) {
+                              final p = menuBaru[i];
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: (menuBaru.length > 1 && i == 0) ? 8 : 0,
+                                    left: (menuBaru.length > 1 && i == 1) ? 8 : 0,
+                                  ),
+                                  child: _newMenuCard(p),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ],
                     ],
                   );
                 },

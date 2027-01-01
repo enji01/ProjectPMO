@@ -77,16 +77,20 @@ class _NotifikasiPageState extends State<NotifikasiPage> {
                           ),
                         );
                       }
+                      if (snapshot.hasError) {
+                        return LaksanaErrorState(
+                          message: 'Gagal memuat notifikasi pesanan.',
+                          onRetry: () {
+                            setState(() {
+                              _futurePesanan = TransaksiBloc.getRiwayatPesanan();
+                            });
+                          },
+                        );
+                      }
                       final list = snapshot.data ?? [];
                       if (list.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Center(
-                            child: Text(
-                              'Belum ada pembaruan pesanan.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                            ),
-                          ),
+                        return const LaksanaEmptyState(
+                          message: 'Belum ada pembaruan pesanan.',
                         );
                       }
                       return Column(

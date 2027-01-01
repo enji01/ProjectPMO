@@ -198,11 +198,9 @@ class _MenuPageState extends State<MenuPage> {
           );
         }
         if (snapshot.hasError) {
-          return Center(
-            child: TextButton(
-              onPressed: () => setState(_loadAll),
-              child: const Text('Gagal memuat menu. Ketuk untuk ulangi.'),
-            ),
+          return LaksanaErrorState(
+            message: 'Gagal memuat menu. Ketuk ulangi untuk mencoba lagi.',
+            onRetry: () => setState(_loadAll),
           );
         }
 
@@ -446,6 +444,12 @@ class _MenuPageState extends State<MenuPage> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(color: AppColors.primary),
+          );
+        }
+        if (snapshot.hasError) {
+          return LaksanaErrorState(
+            message: 'Gagal memuat resep favorit.',
+            onRetry: () => setState(_loadAll),
           );
         }
         final favs = snapshot.data ?? [];

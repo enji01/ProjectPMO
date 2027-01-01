@@ -207,21 +207,22 @@ class _BaristaQueuePageState extends State<BaristaQueuePage> {
                       child: CircularProgressIndicator(color: AppColors.primary),
                     );
                   }
+                  if (snapshot.hasError) {
+                    return ListView(
+                      children: [
+                        LaksanaErrorState(
+                          message: 'Gagal memuat antrean pesanan.',
+                          onRetry: () => setState(_load),
+                        ),
+                      ],
+                    );
+                  }
                   final list = snapshot.data ?? [];
                   if (list.isEmpty) {
                     return ListView(
                       children: const [
-                        Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Center(
-                            child: Text(
-                              'Belum ada pesanan pada kategori status ini.',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ),
+                        LaksanaEmptyState(
+                          message: 'Belum ada pesanan pada kategori status ini.',
                         ),
                       ],
                     );

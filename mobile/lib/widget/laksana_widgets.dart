@@ -288,11 +288,11 @@ class LaksanaFloatingCartBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(999),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x26251914),
+                  color: AppColors.overlayBackdrop.withValues(alpha: 0.15),
                   blurRadius: 12,
-                  offset: Offset(0, 4),
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
@@ -333,6 +333,88 @@ class LaksanaFloatingCartBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Kartu status error seragam dengan tombol muat ulang.
+class LaksanaErrorState extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const LaksanaErrorState({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.voucherAlertBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 18,
+              color: AppColors.error,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.error,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: onRetry,
+              child: const Text(
+                'Coba lagi',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tampilan kosong seragam di seluruh daftar.
+class LaksanaEmptyState extends StatelessWidget {
+  final String message;
+
+  const LaksanaEmptyState({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Center(
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textMuted,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -412,11 +412,14 @@ class _DetailProdukPageState extends State<DetailProdukPage> {
       child: Container(
         width: 38,
         height: 38,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(color: Color(0x14251914), blurRadius: 6),
+            BoxShadow(
+              color: AppColors.overlayBackdrop.withValues(alpha: 0.08),
+              blurRadius: 6,
+            ),
           ],
         ),
         child: Icon(icon, size: 20, color: color ?? AppColors.textPrimary),
@@ -485,7 +488,17 @@ class _DetailProdukPageState extends State<DetailProdukPage> {
 
   Widget _promoMiniCard(String title, int price, String gambar) {
     return Expanded(
-      child: Container(
+      child: GestureDetector(
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Promo spesial: $title (${formatRupiah(price)})'),
+              backgroundColor: AppColors.primary,
+              duration: const Duration(seconds: 1),
+            ),
+          );
+        },
+        child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: AppColors.surface,
@@ -519,6 +532,7 @@ class _DetailProdukPageState extends State<DetailProdukPage> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
