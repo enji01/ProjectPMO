@@ -76,10 +76,19 @@ class PromoController extends RestfulController
             return $this->responseHasil(403, false, 'Hanya Owner yang dapat menambah promo.');
         }
 
-        $kode = strtoupper(trim((string) $this->request->getVar('kode_promo')));
-        $judul = trim((string) $this->request->getVar('judul'));
+        $kode        = strtoupper(trim((string) $this->request->getVar('kode_promo')));
+        $judul       = trim((string) $this->request->getVar('judul'));
+        $nilaiPersen = (int) $this->request->getVar('nilai_persen');
+        $berlaku     = trim((string) ($this->request->getVar('berlaku_sampai') ?: '2027-12-31'));
+
         if ($kode === '' || $judul === '') {
             return $this->responseHasil(400, false, 'Kode promo dan judul wajib diisi.');
+        }
+        if ($nilaiPersen < 1 || $nilaiPersen > 100) {
+            return $this->responseHasil(400, false, 'Persentase promo harus di antara 1 sampai 100.');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $berlaku)) {
+            return $this->responseHasil(400, false, 'Format tanggal berlaku harus YYYY-MM-DD.');
         }
 
         $model = new MPromo();
@@ -92,10 +101,10 @@ class PromoController extends RestfulController
             'judul'          => $judul,
             'deskripsi'      => trim((string) ($this->request->getVar('deskripsi') ?: $judul)),
             'tipe_promo'     => $this->request->getVar('tipe_promo') === 'cashback_persen' ? 'cashback_persen' : 'diskon_persen',
-            'nilai_persen'   => max(1, (int) $this->request->getVar('nilai_persen')),
+            'nilai_persen'   => $nilaiPersen,
             'maks_potongan'  => max(0, (int) $this->request->getVar('maks_potongan')),
             'min_belanja'    => max(0, (int) $this->request->getVar('min_belanja')),
-            'berlaku_sampai' => (string) ($this->request->getVar('berlaku_sampai') ?: '2027-12-31'),
+            'berlaku_sampai' => $berlaku,
             'is_aktif'       => 1,
         ]);
 
@@ -115,20 +124,42 @@ class PromoController extends RestfulController
             return $this->responseHasil(404, false, 'Promo tidak ditemukan.');
         }
 
-        $input = $this->request->getJSON(true);
-        if (!is_array($input) || empty($input)) {
-            $input = $this->request->getRawInput();
+        $input = $this->getInputArray();
+
+        $kode        = strtoupper(trim((string) ($input['kode_promo'] ?? $existing['kode_promo'])));
+        $judul       = trim((string) ($input['judul'] ?? $existing['judul']));
+        $deskripsi   = trim((string) ($input['deskripsi'] ?? $existing['deskripsi']));
+        $tipePromo   = trim((string) ($input['tipe_promo'] ?? $existing['tipe_promo']));
+        $nilaiPersen = isset($input['nilai_persen']) ? (int) $input['nilai_persen'] : (int) $existing['nilai_persen'];
+        $maksPot     = isset($input['maks_potongan']) ? max(0, (int) $input['maks_potongan']) : (int) $existing['maks_potongan'];
+        $minBelanja  = isset($input['min_belanja']) ? max(0, (int) $input['min_belanja']) : (int) $existing['min_belanja'];
+        $berlaku     = trim((string) ($input['berlaku_sampai'] ?? $existing['berlaku_sampai']));
+
+        if ($kode === '' || $judul === '') {
+            return $this->responseHasil(400, false, 'Kode promo dan judul tidak boleh kosong.');
+        }
+        if (!in_array($tipePromo, ['diskon_persen', 'cashback_persen'], true)) {
+            return $this->responseHasil(400, false, 'Tipe promo tidak valid.');
+        }
+        if ($nilaiPersen < 1 || $nilaiPersen > 100) {
+            return $this->responseHasil(400, false, 'Persentase promo harus di antara 1 sampai 100.');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $berlaku)) {
+            return $this->responseHasil(400, false, 'Format tanggal berlaku harus YYYY-MM-DD.');
+        }
+        if ($model->where('kode_promo', $kode)->where('id !=', (int) $id)->first()) {
+            return $this->responseHasil(400, false, 'Kode promo sudah digunakan promo lain.');
         }
 
         $model->update((int) $id, [
-            'kode_promo'     => strtoupper(trim((string) ($input['kode_promo'] ?? $existing['kode_promo']))),
-            'judul'          => trim((string) ($input['judul'] ?? $existing['judul'])),
-            'deskripsi'      => trim((string) ($input['deskripsi'] ?? $existing['deskripsi'])),
-            'tipe_promo'     => $input['tipe_promo'] ?? $existing['tipe_promo'],
-            'nilai_persen'   => isset($input['nilai_persen']) ? (int) $input['nilai_persen'] : (int) $existing['nilai_persen'],
-            'maks_potongan'  => isset($input['maks_potongan']) ? (int) $input['maks_potongan'] : (int) $existing['maks_potongan'],
-            'min_belanja'    => isset($input['min_belanja']) ? (int) $input['min_belanja'] : (int) $existing['min_belanja'],
-            'berlaku_sampai' => $input['berlaku_sampai'] ?? $existing['berlaku_sampai'],
+            'kode_promo'     => $kode,
+            'judul'          => $judul,
+            'deskripsi'      => $deskripsi !== '' ? $deskripsi : $judul,
+            'tipe_promo'     => $tipePromo,
+            'nilai_persen'   => $nilaiPersen,
+            'maks_potongan'  => $maksPot,
+            'min_belanja'    => $minBelanja,
+            'berlaku_sampai' => $berlaku,
             'is_aktif'       => isset($input['is_aktif']) ? (filter_var($input['is_aktif'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0) : (int) $existing['is_aktif'],
         ]);
 

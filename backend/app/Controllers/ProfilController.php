@@ -38,13 +38,7 @@ class ProfilController extends RestfulController
             return $this->responseHasil(401, false, 'Silakan login terlebih dahulu.');
         }
 
-        $input = $this->request->getJSON(true);
-        if (!is_array($input) || empty($input)) {
-            $input = $this->request->getRawInput();
-            if (empty($input)) {
-                $input = $this->request->getPost();
-            }
-        }
+        $input = $this->getInputArray();
 
         $updateData = [];
         $allowedTextFields = ['nama', 'username', 'bio', 'no_hp', 'jenis_kelamin', 'tanggal_lahir'];
@@ -53,6 +47,15 @@ class ProfilController extends RestfulController
                 $val = trim((string) $input[$field]);
                 if ($field === 'nama' && $val === '') {
                     return $this->responseHasil(400, false, 'Nama tidak boleh kosong.');
+                }
+                if ($field === 'no_hp' && $val === '') {
+                    return $this->responseHasil(400, false, 'Nomor HP tidak boleh kosong.');
+                }
+                if ($field === 'tanggal_lahir' && $val !== '') {
+                    $dt = \DateTime::createFromFormat('Y-m-d', $val);
+                    if (!$dt || $dt->format('Y-m-d') !== $val) {
+                        return $this->responseHasil(400, false, 'Format tanggal lahir harus YYYY-MM-DD.');
+                    }
                 }
                 $updateData[$field] = $val !== '' ? $val : null;
             }

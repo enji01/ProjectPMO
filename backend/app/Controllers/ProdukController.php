@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\MPesananItem;
 use App\Models\MProduk;
 
 /**
@@ -102,20 +103,32 @@ class ProdukController extends RestfulController
             return $this->responseHasil(404, false, 'Produk tidak ditemukan.');
         }
 
-        $input = $this->request->getJSON(true);
-        if (!is_array($input) || empty($input)) {
-            $input = $this->request->getPost();
-            if (empty($input)) {
-                $input = $this->request->getRawInput();
-            }
+        $input = $this->getInputArray();
+
+        $kode     = trim((string) ($input['kode_produk'] ?? $existing['kode_produk']));
+        $nama     = trim((string) ($input['nama_produk'] ?? $existing['nama_produk']));
+        $kategori = trim((string) ($input['kategori'] ?? $existing['kategori']));
+        $desk     = trim((string) ($input['deskripsi'] ?? $existing['deskripsi']));
+        $harga    = isset($input['harga']) ? (int) $input['harga'] : (int) $existing['harga'];
+        $gambar   = trim((string) ($input['gambar'] ?? $existing['gambar']));
+
+        if ($kode === '' || $nama === '' || $harga <= 0) {
+            return $this->responseHasil(400, false, 'Kode produk, nama menu, dan harga (> 0) wajib diisi.');
+        }
+        if (!in_array($kategori, ['Coffee', 'Non Coffee', 'Snack'], true)) {
+            return $this->responseHasil(400, false, 'Kategori harus Coffee, Non Coffee, atau Snack.');
+        }
+        if ($model->where('kode_produk', $kode)->where('id !=', (int) $id)->first()) {
+            return $this->responseHasil(400, false, 'Kode produk sudah digunakan menu lain.');
         }
 
         $data = [
-            'kode_produk' => trim((string) ($input['kode_produk'] ?? $existing['kode_produk'])),
-            'nama_produk' => trim((string) ($input['nama_produk'] ?? $existing['nama_produk'])),
-            'kategori'    => trim((string) ($input['kategori'] ?? $existing['kategori'])),
-            'deskripsi'   => trim((string) ($input['deskripsi'] ?? $existing['deskripsi'])),
-            'harga'       => isset($input['harga']) ? (int) $input['harga'] : (int) $existing['harga'],
+            'kode_produk' => $kode,
+            'nama_produk' => $nama,
+            'kategori'    => $kategori,
+            'deskripsi'   => $desk !== '' ? $desk : $existing['deskripsi'],
+            'harga'       => $harga,
+            'gambar'      => $gambar !== '' ? $gambar : $existing['gambar'],
             'is_new'      => isset($input['is_new']) ? (filter_var($input['is_new'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0) : (int) $existing['is_new'],
             'is_promo'    => isset($input['is_promo']) ? (filter_var($input['is_promo'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0) : (int) $existing['is_promo'],
             'is_tersedia' => isset($input['is_tersedia']) ? (filter_var($input['is_tersedia'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0) : (int) $existing['is_tersedia'],
@@ -138,6 +151,15 @@ class ProdukController extends RestfulController
             return $this->responseHasil(404, false, 'Produk tidak ditemukan.');
         }
 
+        // Jaga integritas ON DELETE RESTRICT tabel pesanan_item agar tidak melempar HTTP 500
+        if ((new MPesananItem())->where('produk_id', (int) $id)->first()) {
+            return $this->responseHasil(
+                400,
+                false,
+                'Menu tidak dapat dihapus karena sudah tercatat dalam riwayat transaksi. Gunakan status Tersedia/Habis.'
+            );
+        }
+
         $model->delete((int) $id);
         return $this->responseHasil(200, true, true);
     }
@@ -158,10 +180,7 @@ class ProdukController extends RestfulController
             return $this->responseHasil(404, false, 'Produk tidak ditemukan.');
         }
 
-        $input = $this->request->getJSON(true);
-        if (!is_array($input) || empty($input)) {
-            $input = $this->request->getRawInput();
-        }
+        $input = $this->getInputArray();
 
         $isTersedia = isset($input['is_tersedia'])
             ? (filter_var($input['is_tersedia'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0)

@@ -65,9 +65,18 @@ class PesananController extends RestfulController
             }
 
             $isSnack = $produk['kategori'] === 'Snack';
-            $sugar   = $isSnack ? 'None' : (string) ($item['sugar_level'] ?? 'Normal');
-            $ice     = $isSnack ? 'None' : (string) ($item['ice_level'] ?? 'Normal Ice');
-            $size    = $isSnack ? 'None' : (string) ($item['size'] ?? 'Regular');
+            $sugar   = $isSnack ? 'None' : trim((string) ($item['sugar_level'] ?? 'Normal'));
+            $ice     = $isSnack ? 'None' : trim((string) ($item['ice_level'] ?? 'Normal Ice'));
+            $size    = $isSnack ? 'None' : trim((string) ($item['size'] ?? 'Regular'));
+            if (
+                !$isSnack && (
+                    !in_array($sugar, ['Normal', 'Less', 'No Sugar'], true) ||
+                    !in_array($ice, ['Normal Ice', 'Less Ice', 'No Ice'], true) ||
+                    !in_array($size, ['Regular', 'Large'], true)
+                )
+            ) {
+                return $this->responseHasil(400, false, 'Pilihan kustomisasi minuman tidak valid.');
+            }
             $extra   = (!$isSnack && $size === 'Large') ? 5000 : 0;
 
             $hargaDasar   = (int) $produk['harga'];
@@ -168,7 +177,7 @@ class PesananController extends RestfulController
             return $this->responseHasil(200, true, $this->buildOrderDetail((int) $id));
         }
 
-        $input = $this->request->getJSON(true);
+        $input = $this->getInputArray();
         $metode = trim((string) ($input['metode_pembayaran'] ?? $pesanan['metode_pembayaran']));
 
         // Cek & potong saldo E-Wallet simulasi (RULE-06)
@@ -307,7 +316,11 @@ class PesananController extends RestfulController
             return $this->responseHasil(404, false, 'Pesanan tidak ditemukan.');
         }
 
-        $input = $this->request->getJSON(true);
+        if ($pesanan['status_pembayaran'] !== 'Lunas') {
+            return $this->responseHasil(400, false, 'Pesanan belum lunas sehingga belum dapat diproses barista.');
+        }
+
+        $input = $this->getInputArray();
         $targetStatus = trim((string) ($input['status_pesanan'] ?? ''));
 
         if ($targetStatus === '') {
