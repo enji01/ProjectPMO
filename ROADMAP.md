@@ -46,6 +46,16 @@
 
 ---
 
+## 🛡️ Epik 4: Hardening, Verifikasi End-to-End, & Bugfix
+> 🤖 Eksperimen Autonomous Closed-Loop: Setiap temuan audit dipecah menjadi tiket Level 3 terukur, dikerjakan di branch isolasi, diaudit 4-Tier Gate, dan digabungkan via PR Squash Merge ke `main`.
+
+- [ ] **E4-S1** (Issue #1) *(Audit Backend)* **[Covers: FR-05, FR-07, FR-08, FR-10, RULE-01, RULE-08]** — Hardening validasi input update CI4, pencegahan crash Foreign Key (`ON DELETE RESTRICT`) pada `ProdukController::hapus`, serta penjagaan status `Lunas` sebelum diproses Barista.
+- [ ] **E4-S2** *(Audit State & Error Handling)* **[Covers: FR-03, FR-06, FR-07, RULE-04, RULE-06]** — Penanganan error terstruktur pada form Profil/Checkout/Barista/Owner, sinkronisasi ulang tab filter `MenuPage`, reset state `CartNotifier`, dan penjagaan batas waktu pembayaran.
+- [ ] **E4-S3** *(Audit UI & Testing)* **[Covers: FR-03, FR-05, FR-09, FR-11, RULE-02]** — Kepatuhan penuh token `AppColors` (`DESIGN.md`), perbaikan edge-case layout `HomePage`, penambahan Empty/Error/Loading state UI, serta perluasan `flutter_test` unit & widget tests.
+- [ ] **E4-S4** *(Verifikasi End-to-End)* **[Covers: FR-01..FR-11, RULE-01..RULE-10]** — Penambahan skrip verifikasi kontrak API & payload CI4, sinkronisasi kontrak `docs/api/openapi.json`, serta uji build & regresi penuh di `main`.
+
+---
+
 ## 🤝 Execution Order & Parallel Team Strategy
 1. **Fase Blocking (Kerja Bersama di Awal):** Seluruh tim menyelesaikan **Epik 0 (`E0-01`, `E0-02`)** dan **Epik 1 (`E1-S1` s.d. `E1-S3`)** lebih dulu agar skema MySQL, API Auth/Produk, Design System, dan navigasi dasar stabil.
 2. **Fase Paralel (Setelah Epik 1 Hijau):** Item bertanda **`[P]`** di Epik 2 dan Epik 3 dikerjakan serempak oleh **3 anggota** pada branch fitur GitHub masing-masing:
