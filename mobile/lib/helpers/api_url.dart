@@ -1,8 +1,12 @@
 /// Daftar alamat endpoint REST API CodeIgniter 4 (pola Pertemuan 13).
 class ApiUrl {
   // 10.0.2.2 menunjuk ke localhost komputer dari Emulator Android.
-  // Jika memakai perangkat fisik atau php spark serve di port 8080, sesuaikan IP lokal.
-  static const String baseUrl = 'http://10.0.2.2:8080';
+  // Untuk HP fisik / Windows / Chrome tanpa mengubah kode, jalankan:
+  // flutter run --dart-define=API_BASE_URL=http://<IP_KOMPUTER>:8080
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8080',
+  );
 
   // Auth & Profil (Job 1)
   static const String registrasi = '$baseUrl/registrasi';

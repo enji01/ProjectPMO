@@ -33,12 +33,22 @@ class _ProfilPageState extends State<ProfilPage> {
   }
 
   Future<void> _loadProfil() async {
+    final idLokal = await UserInfo().getUserID() ?? 0;
     final namaLokal = await UserInfo().getNama();
+    final emailLokal = await UserInfo().getEmail();
     final hpLokal = await UserInfo().getNoHp();
+    final roleLokal = await UserInfo().getRole();
     if (mounted) {
       setState(() {
         _nama = namaLokal;
         _noHp = hpLokal;
+        _profile ??= UserProfile(
+          id: idLokal,
+          nama: namaLokal,
+          email: emailLokal,
+          noHp: hpLokal,
+          role: roleLokal,
+        );
       });
     }
     try {

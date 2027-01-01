@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laksana_coffee/helpers/api_url.dart';
 import 'package:laksana_coffee/helpers/currency_formatter.dart';
 import 'package:laksana_coffee/model/login.dart';
 import 'package:laksana_coffee/model/pesanan.dart';
@@ -8,6 +9,7 @@ import 'package:laksana_coffee/model/promo.dart';
 import 'package:laksana_coffee/state/cart_notifier.dart';
 import 'package:laksana_coffee/ui/auth/login_page.dart';
 import 'package:laksana_coffee/ui/auth/welcome_page.dart';
+import 'package:laksana_coffee/ui/customer/detail_pembayaran_page.dart';
 
 void main() {
   group('Logika Keranjang & Kustomisasi Minuman', () {
@@ -127,6 +129,24 @@ void main() {
       expect(cart.bisaBuatPesanan(223000), isTrue); // OVO Rp223.000 cukup
       expect(cart.bisaBuatPesanan(30000), isFalse); // DANA Rp30.000 kurang
     });
+
+    test('kosongkanKeranjang mereset item, promo, mode Dine-in, dan nomor meja',
+        () {
+      final cart = CartNotifier();
+      cart.tambahItem(caramel, jumlah: 2);
+      cart.setCaraMenikmati('Dine-in');
+      cart.setNomorMeja('12');
+      cart.setMetodePembayaran('DANA');
+      cart.pilihPromo(diskon20);
+
+      cart.kosongkanKeranjang();
+
+      expect(cart.isEmpty, isTrue);
+      expect(cart.caraMenikmati, 'Pickup');
+      expect(cart.nomorMeja, isNull);
+      expect(cart.promoAktif, isNull);
+      expect(cart.metodePembayaran, 'OVO');
+    });
   });
 
   group('Parsing JSON Model & Format Rupiah', () {
@@ -215,6 +235,52 @@ void main() {
 
       expect(find.text('Email wajib diisi'), findsOneWidget);
       expect(find.text('Kata sandi wajib diisi'), findsOneWidget);
+    });
+
+    testWidgets('DetailPembayaranPage menampilkan countdown dan nominal total',
+        (tester) async {
+      final cart = CartNotifier();
+      const pesanan = PesananModel(
+        id: 10,
+        kodeOrder: '#A0134',
+        namaPelanggan: 'Kelompok 1',
+        noHpPelanggan: '081234567890',
+        caraMenikmati: 'Pickup',
+        metodePembayaran: 'OVO',
+        subtotal: 50000,
+        potonganDiskon: 10000,
+        estimasiCashback: 0,
+        totalBayar: 40000,
+        statusPesanan: 'Pesanan diterima',
+        statusPembayaran: 'Menunggu',
+        createdAt: '2027-01-01 10:00:00',
+        items: [],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DetailPembayaranPage(
+            pesanan: pesanan,
+            cart: cart,
+            walletBalance: 223000,
+          ),
+        ),
+      );
+
+      expect(ApiUrl.baseUrl, isNotEmpty);
+      expect(find.text('Menunggu pembayaran'), findsOneWidget);
+      expect(find.text('03:26'), findsOneWidget);
+      expect(find.text('Bayar dengan OVO'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 206));
+      expect(find.text('00:00'), findsOneWidget);
+      await tester.tap(find.text('Bayar dengan OVO'));
+      await tester.pump();
+      expect(
+        find.text(
+          'Batas waktu pembayaran berakhir. Silakan buat pesanan ulang.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -55,6 +55,16 @@ class _DetailPembayaranPageState extends State<DetailPembayaranPage> {
   }
 
   Future<void> _bayarSekarang() async {
+    if (_secondsLeft <= 0) {
+      showDialog(
+        context: context,
+        builder: (_) => const WarningDialog(
+          description:
+              'Batas waktu pembayaran berakhir. Silakan buat pesanan ulang.',
+        ),
+      );
+      return;
+    }
     setState(() => _isPaying = true);
     try {
       final paid = await TransaksiBloc.bayarPesanan(

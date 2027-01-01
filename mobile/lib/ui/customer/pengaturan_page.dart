@@ -3,11 +3,13 @@ import 'package:laksana_coffee/bloc/profil_bloc.dart';
 import 'package:laksana_coffee/bloc/transaksi_bloc.dart';
 import 'package:laksana_coffee/config/app_colors.dart';
 import 'package:laksana_coffee/helpers/currency_formatter.dart';
+import 'package:laksana_coffee/helpers/user_info.dart';
 import 'package:laksana_coffee/model/ewallet.dart';
 import 'package:laksana_coffee/model/login.dart';
 import 'package:laksana_coffee/ui/auth/lupa_kata_sandi_page.dart';
 import 'package:laksana_coffee/widget/laksana_widgets.dart';
 import 'package:laksana_coffee/widget/success_dialog.dart';
+import 'package:laksana_coffee/widget/warning_dialog.dart';
 
 /// Halaman Metode Pembayaran (UI/07 Layar 3).
 class MetodePembayaranPage extends StatelessWidget {
@@ -146,7 +148,26 @@ class _PengaturanPageState extends State<PengaturanPage> {
     try {
       final fresh = await ProfilBloc.getProfil();
       if (mounted) setState(() => _profile = fresh);
-    } catch (_) {}
+    } catch (_) {
+      if (_profile == null) {
+        final id = await UserInfo().getUserID() ?? 0;
+        final nama = await UserInfo().getNama();
+        final email = await UserInfo().getEmail();
+        final hp = await UserInfo().getNoHp();
+        final role = await UserInfo().getRole();
+        if (mounted) {
+          setState(() {
+            _profile = UserProfile(
+              id: id,
+              nama: nama,
+              email: email,
+              noHp: hp,
+              role: role,
+            );
+          });
+        }
+      }
+    }
   }
 
   @override
@@ -508,6 +529,13 @@ class _InfoProfilPageState extends State<InfoProfilPage> {
           okClick: () => Navigator.of(context).pop(updated),
         ),
       );
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (_) => WarningDialog(description: e.toString()),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -628,6 +656,13 @@ class _InfoPribadiPageState extends State<InfoPribadiPage> {
       });
       if (!mounted) return;
       Navigator.of(context).pop(updated);
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (_) => WarningDialog(description: e.toString()),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -935,11 +970,23 @@ class _PengaturanNotifikasiPageState extends State<PengaturanNotifikasiPage> {
     _promo = widget.profile.notifPromo;
   }
 
-  Future<void> _save() async {
-    await ProfilBloc.updateProfil({
-      'notif_pesanan': _pesanan,
-      'notif_promo': _promo,
-    });
+  Future<void> _save({required bool prevPesanan, required bool prevPromo}) async {
+    try {
+      await ProfilBloc.updateProfil({
+        'notif_pesanan': _pesanan,
+        'notif_promo': _promo,
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _pesanan = prevPesanan;
+          _promo = prevPromo;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menyimpan notifikasi: $e')),
+        );
+      }
+    }
   }
 
   @override
@@ -987,8 +1034,10 @@ class _PengaturanNotifikasiPageState extends State<PengaturanNotifikasiPage> {
                           subtitle: const Text('Perubahan status dan kesiapan pesanan.', style: TextStyle(fontSize: 10)),
                           value: _pesanan,
                           onChanged: (v) {
+                            final prevP = _pesanan;
+                            final prevPr = _promo;
                             setState(() => _pesanan = v);
-                            _save();
+                            _save(prevPesanan: prevP, prevPromo: prevPr);
                           },
                         ),
                         const Divider(height: 1),
@@ -999,8 +1048,10 @@ class _PengaturanNotifikasiPageState extends State<PengaturanNotifikasiPage> {
                           subtitle: const Text('Kabar voucher dan penawaran LAKSANA COFFEE.', style: TextStyle(fontSize: 10)),
                           value: _promo,
                           onChanged: (v) {
+                            final prevP = _pesanan;
+                            final prevPr = _promo;
                             setState(() => _promo = v);
-                            _save();
+                            _save(prevPesanan: prevP, prevPromo: prevPr);
                           },
                         ),
                       ],
