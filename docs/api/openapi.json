@@ -1,0 +1,259 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Laksana Coffee REST API",
+    "version": "1.0.0",
+    "description": "Kontrak REST API CodeIgniter 4 untuk Aplikasi Mobile Flutter Laksana Coffee (Pelanggan, Kasir/Barista, Owner)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local CodeIgniter 4 Server (php spark serve)"
+    },
+    {
+      "url": "http://10.0.2.2:8080",
+      "description": "Android Emulator Host Loopback"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/registrasi": {
+      "post": {
+        "summary": "Daftar akun pelanggan baru + otomatis isi 5 saldo ewallet_saldo (Job 1)",
+        "responses": {
+          "200": { "description": "Registrasi berhasil" },
+          "400": { "description": "Validasi input / email sudah terdaftar" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Login satu pintu pelanggan/barista/owner mengembalikan auth_key & user.role (Job 1)",
+        "responses": {
+          "200": { "description": "Token dan profil user" },
+          "400": { "description": "Email atau kata sandi salah" }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "Hapus auth_key dari member_token (Job 1)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Logout berhasil" } }
+      }
+    },
+    "/profil": {
+      "get": {
+        "summary": "Ambil profil akun login (Job 1)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Data profil tanpa password" },
+          "401": { "description": "Belum login" }
+        }
+      },
+      "put": {
+        "summary": "Perbarui nama, username, bio, no_hp, jenis_kelamin, tanggal_lahir, notif (Job 1)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Profil diperbarui" },
+          "400": { "description": "Validasi input gagal" },
+          "401": { "description": "Belum login" }
+        }
+      }
+    },
+    "/profil/update": {
+      "post": {
+        "summary": "Alias POST untuk update profil (Job 1)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Profil diperbarui" } }
+      }
+    },
+    "/produk": {
+      "get": {
+        "summary": "Daftar katalog menu dengan filter kategori, search, is_new, is_promo (Job 1)",
+        "responses": { "200": { "description": "List produk" } }
+      }
+    },
+    "/produk/{id}": {
+      "get": {
+        "summary": "Detail produk berdasarkan ID (Job 1)",
+        "responses": {
+          "200": { "description": "Detail produk" },
+          "404": { "description": "Produk tidak ditemukan" }
+        }
+      }
+    },
+    "/favorit": {
+      "get": {
+        "summary": "Daftar resep kustomisasi favorit pelanggan (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "List favorit" }, "401": { "description": "Belum login" } }
+      },
+      "post": {
+        "summary": "Simpan resep favorit baru (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Favorit tersimpan" }, "401": { "description": "Belum login" } }
+      }
+    },
+    "/favorit/{id}/update": {
+      "post": {
+        "summary": "Ubah kustomisasi favorit (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Favorit diperbarui" }, "400": { "description": "Enum tidak valid" } }
+      }
+    },
+    "/favorit/{id}": {
+      "put": {
+        "summary": "Ubah kustomisasi favorit via PUT (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Favorit diperbarui" } }
+      },
+      "delete": {
+        "summary": "Hapus resep favorit milik sendiri (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Favorit dihapus" } }
+      }
+    },
+    "/promo": {
+      "get": {
+        "summary": "Daftar promo & voucher aktif/semua (Job 2)",
+        "responses": { "200": { "description": "List promo" } }
+      }
+    },
+    "/promo/cek": {
+      "post": {
+        "summary": "Validasi kode promo LAKSANA20 / CASHBACK30 & kalkulasi diskon/cashback (Job 2)",
+        "responses": {
+          "200": { "description": "Detail kalkulasi promo" },
+          "400": { "description": "Kode kosong / kedaluwarsa" },
+          "404": { "description": "Promo tidak ditemukan" }
+        }
+      }
+    },
+    "/ewallet": {
+      "get": {
+        "summary": "Daftar saldo 5 E-Wallet pelanggan aktif (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "List e-wallet" }, "401": { "description": "Belum login" } }
+      }
+    },
+    "/pesanan": {
+      "get": {
+        "summary": "Riwayat pesanan pelanggan aktif (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "List pesanan" }, "401": { "description": "Belum login" } }
+      },
+      "post": {
+        "summary": "Buat pesanan baru Pickup/Dine-in (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Detail pesanan baru" },
+          "400": { "description": "Nomor meja kosong / keranjang kosong / menu habis / kustomisasi invalid" }
+        }
+      }
+    },
+    "/pesanan/{id}": {
+      "get": {
+        "summary": "Detail pesanan & item racikan (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Detail pesanan" }, "403": { "description": "Bukan pemilik" } }
+      }
+    },
+    "/pesanan/{id}/bayar": {
+      "post": {
+        "summary": "Proses pembayaran E-Wallet, validasi & potong saldo, status Lunas (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Pembayaran lunas" }, "400": { "description": "Saldo tidak mencukupi" } }
+      }
+    },
+    "/pesanan/{id}/simulasi-status": {
+      "post": {
+        "summary": "Majukan status pesanan 1 tahap untuk mode Timer Demo 5 detik/tahap (Job 2)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Status diperbarui" } }
+      }
+    },
+    "/barista/antrean": {
+      "get": {
+        "summary": "Antrean pesanan Lunas untuk Kasir/Barista & Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "List antrean" }, "403": { "description": "Akses ditolak untuk pelanggan" } }
+      }
+    },
+    "/barista/pesanan/{id}/status": {
+      "put": {
+        "summary": "Ubah status pesanan 5 tahap oleh Barista/Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Status diperbarui" }, "400": { "description": "Pesanan belum lunas" }, "403": { "description": "Akses ditolak" } }
+      }
+    },
+    "/barista/produk/{id}/stok": {
+      "put": {
+        "summary": "Toggle cepat ketersediaan menu Tersedia/Habis oleh Barista/Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Stok menu diperbarui" }, "403": { "description": "Akses ditolak" } }
+      }
+    },
+    "/owner/produk": {
+      "post": {
+        "summary": "Tambah menu baru khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Menu ditambahkan" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/produk/{id}/update": {
+      "post": {
+        "summary": "Ubah data menu khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Menu diperbarui" }, "400": { "description": "Validasi gagal" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/produk/{id}": {
+      "put": {
+        "summary": "Ubah data menu via PUT khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Menu diperbarui" } }
+      },
+      "delete": {
+        "summary": "Hapus menu khusus Owner dengan safe FK guard (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Menu dihapus" }, "400": { "description": "Menu sudah dipakai di riwayat pesanan" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/promo": {
+      "post": {
+        "summary": "Tambah promo/voucher khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Promo dibuat" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/promo/{id}/update": {
+      "post": {
+        "summary": "Ubah/toggle promo khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Promo diperbarui" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/promo/{id}": {
+      "put": {
+        "summary": "Ubah/toggle promo via PUT khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Promo diperbarui" }, "403": { "description": "Hanya Owner" } }
+      }
+    },
+    "/owner/ringkasan": {
+      "get": {
+        "summary": "Rekap omzet, jumlah pesanan, & menu terlaris khusus Owner (Job 3)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Ringkasan penjualan" }, "403": { "description": "Hanya Owner" } }
+      }
+    }
+  }
+}

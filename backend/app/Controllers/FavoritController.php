@@ -98,9 +98,9 @@ class FavoritController extends RestfulController
         $size  = trim((string) ($input['size'] ?? $existing['size']));
 
         if (
-            !in_array($sugar, ['Normal', 'Less', 'No Sugar', 'None'], true) ||
-            !in_array($ice, ['Normal Ice', 'Less Ice', 'No Ice', 'None'], true) ||
-            !in_array($size, ['Regular', 'Large', 'None'], true)
+            !in_array($sugar, ['Normal', 'Less', 'No Sugar'], true) ||
+            !in_array($ice, ['Normal Ice', 'Less Ice', 'No Ice'], true) ||
+            !in_array($size, ['Regular', 'Large'], true)
         ) {
             return $this->responseHasil(400, false, 'Pilihan kustomisasi favorit tidak valid.');
         }
