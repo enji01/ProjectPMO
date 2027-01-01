@@ -18,6 +18,7 @@ class _BaristaStockPageState extends State<BaristaStockPage> {
   String _activeCat = 'Semua';
   List<Produk> _items = [];
   bool _loading = true;
+  String? _loadError;
 
   @override
   void initState() {
@@ -32,7 +33,10 @@ class _BaristaStockPageState extends State<BaristaStockPage> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
     try {
       final list = await ProdukBloc.getProduks();
       if (mounted) {
@@ -41,8 +45,13 @@ class _BaristaStockPageState extends State<BaristaStockPage> {
           _loading = false;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = e.toString();
+        });
+      }
     }
   }
 
@@ -172,7 +181,16 @@ class _BaristaStockPageState extends State<BaristaStockPage> {
                   ? const Center(
                       child: CircularProgressIndicator(color: AppColors.primary),
                     )
-                  : RefreshIndicator(
+                  : _loadError != null
+                      ? LaksanaErrorState(
+                          message: 'Gagal memuat stok menu.',
+                          onRetry: _load,
+                        )
+                      : filtered.isEmpty
+                          ? const LaksanaEmptyState(
+                              message: 'Menu tidak ditemukan pada kategori ini.',
+                            )
+                          : RefreshIndicator(
                       color: AppColors.primary,
                       onRefresh: _load,
                       child: ListView.separated(

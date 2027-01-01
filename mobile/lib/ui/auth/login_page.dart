@@ -185,11 +185,11 @@ class _LoginPageState extends State<LoginPage> {
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.border),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Color(0x0A251914),
+                          color: AppColors.overlayBackdrop.withValues(alpha: 0.04),
                           blurRadius: 14,
-                          offset: Offset(0, 6),
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),

@@ -82,7 +82,18 @@ class _OwnerPromoListPageState extends State<OwnerPromoListPage> {
                       child: CircularProgressIndicator(color: AppColors.primary),
                     );
                   }
+                  if (snapshot.hasError) {
+                    return LaksanaErrorState(
+                      message: 'Gagal memuat daftar promo.',
+                      onRetry: () => setState(_load),
+                    );
+                  }
                   final promos = snapshot.data ?? [];
+                  if (promos.isEmpty) {
+                    return const LaksanaEmptyState(
+                      message: 'Belum ada promo terdaftar.',
+                    );
+                  }
                   return RefreshIndicator(
                     color: AppColors.primary,
                     onRefresh: () async => setState(_load),

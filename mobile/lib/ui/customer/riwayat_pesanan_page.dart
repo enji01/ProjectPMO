@@ -136,19 +136,16 @@ class _RiwayatPesananPageState extends State<RiwayatPesananPage> {
                             ),
                           );
                         }
+                        if (snapshot.hasError) {
+                          return LaksanaErrorState(
+                            message: 'Gagal memuat riwayat pesanan.',
+                            onRetry: _reload,
+                          );
+                        }
                         final list = snapshot.data ?? [];
                         if (list.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.all(24),
-                            child: Center(
-                              child: Text(
-                                'Belum ada riwayat pesanan.',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ),
+                          return const LaksanaEmptyState(
+                            message: 'Belum ada riwayat pesanan.',
                           );
                         }
                         return Column(

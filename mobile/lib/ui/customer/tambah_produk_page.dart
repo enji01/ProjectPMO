@@ -170,10 +170,32 @@ class _TambahProdukPageState extends State<TambahProdukPage> {
                   child: FutureBuilder<List<Produk>>(
                     future: _futureProduk,
                     builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return LaksanaErrorState(
+                          message: 'Gagal memuat daftar menu tambahan.',
+                          onRetry: () {
+                            setState(() {
+                              _futureProduk = ProdukBloc.getProduks();
+                            });
+                          },
+                        );
+                      }
                       final items = (snapshot.data ?? [])
                           .where((p) => p.isTersedia)
                           .take(6)
                           .toList();
+                      if (items.isEmpty) {
+                        return const LaksanaEmptyState(
+                          message: 'Belum ada produk tersedia saat ini.',
+                        );
+                      }
                       return ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         itemCount: items.length,

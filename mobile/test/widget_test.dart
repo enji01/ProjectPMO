@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laksana_coffee/helpers/api_url.dart';
 import 'package:laksana_coffee/helpers/currency_formatter.dart';
+import 'package:laksana_coffee/model/ewallet.dart';
+import 'package:laksana_coffee/model/favorit_item.dart';
 import 'package:laksana_coffee/model/login.dart';
 import 'package:laksana_coffee/model/pesanan.dart';
 import 'package:laksana_coffee/model/produk.dart';
@@ -10,6 +12,8 @@ import 'package:laksana_coffee/state/cart_notifier.dart';
 import 'package:laksana_coffee/ui/auth/login_page.dart';
 import 'package:laksana_coffee/ui/auth/welcome_page.dart';
 import 'package:laksana_coffee/ui/customer/detail_pembayaran_page.dart';
+import 'package:laksana_coffee/ui/customer/keranjang_page.dart';
+import 'package:laksana_coffee/widget/laksana_widgets.dart';
 
 void main() {
   group('Logika Keranjang & Kustomisasi Minuman', () {
@@ -209,6 +213,66 @@ void main() {
       });
       expect(pesanan.caraMenikmatiLabel, 'Dine-in • Meja 04');
       expect(pesanan.totalBayar, 40000);
+
+      final promo = Promo.fromJson({
+        'id': 2,
+        'kode_promo': 'CASHBACK30',
+        'judul': 'Cashback 30% s/d 30RB',
+        'deskripsi': 'Min. Rp60.000',
+        'tipe_promo': 'cashback_persen',
+        'nilai_persen': 30,
+        'maks_potongan': 30000,
+        'min_belanja': 60000,
+        'berlaku_sampai': '2027-12-31',
+        'is_aktif': 1,
+      });
+      expect(promo.isCashback, isTrue);
+      expect(promo.isAktif, isTrue);
+
+      final wallet = Ewallet.fromJson({
+        'id': 1,
+        'kode_wallet': 'OVO',
+        'nama_wallet': 'OVO',
+        'saldo': 223000,
+        'warna_hex': '#4B2D83',
+      });
+      expect(wallet.saldo, 223000);
+
+      final fav = FavoritItem.fromJson({
+        'id': 4,
+        'produk_id': 3,
+        'nama_produk': 'Caramel Machiato',
+        'deskripsi': 'Espresso',
+        'kategori': 'Coffee',
+        'gambar': 'caramel_machiato.png',
+        'harga_dasar': 25000,
+        'harga_total': 30000,
+        'sugar_level': 'Less',
+        'ice_level': 'Less Ice',
+        'size': 'Large',
+        'is_tersedia': 1,
+      });
+      expect(fav.hargaTotal, 30000);
+      expect(fav.size, 'Large');
+
+      final ringkasan = OwnerRingkasan.fromJson({
+        'periode': 'hari',
+        'total_omzet': 75000,
+        'total_pesanan': 1,
+        'pesanan_aktif': 1,
+        'menu_terlaris': [
+          {
+            'produk_id': 3,
+            'nama_produk': 'Caramel Machiato',
+            'gambar': 'caramel_machiato.png',
+            'total_terjual': 3,
+            'total_pendapatan': 75000,
+          },
+        ],
+        'transaksi': [],
+      });
+      expect(ringkasan.totalOmzet, 75000);
+      expect(ringkasan.menuTerlaris.first.namaProduk, 'Caramel Machiato');
     });
   });
 
@@ -281,6 +345,30 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('KeranjangPage empty state & LaksanaErrorState retry berfungsi',
+        (tester) async {
+      final cart = CartNotifier();
+      await tester.pumpWidget(
+        MaterialApp(home: KeranjangPage(cart: cart)),
+      );
+      expect(find.text('Keranjangmu kosong'), findsOneWidget);
+
+      var retried = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LaksanaErrorState(
+              message: 'Gagal memuat data',
+              onRetry: () => retried = true,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Gagal memuat data'), findsOneWidget);
+      await tester.tap(find.text('Coba lagi'));
+      expect(retried, isTrue);
     });
   });
 }

@@ -177,6 +177,12 @@ class _OwnerMenuListPageState extends State<OwnerMenuListPage> {
                       child: CircularProgressIndicator(color: AppColors.primary),
                     );
                   }
+                  if (snapshot.hasError) {
+                    return LaksanaErrorState(
+                      message: 'Gagal memuat katalog menu.',
+                      onRetry: () => setState(_load),
+                    );
+                  }
                   final q = _searchCtrl.text.trim().toLowerCase();
                   final list = (snapshot.data ?? []).where((p) {
                     final matchC = _cat == 'Semua' || p.kategori == _cat;
@@ -184,6 +190,12 @@ class _OwnerMenuListPageState extends State<OwnerMenuListPage> {
                         (p.namaProduk ?? '').toLowerCase().contains(q);
                     return matchC && matchQ;
                   }).toList();
+
+                  if (list.isEmpty) {
+                    return const LaksanaEmptyState(
+                      message: 'Belum ada menu pada kategori ini.',
+                    );
+                  }
 
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 84),
