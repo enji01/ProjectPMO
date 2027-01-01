@@ -91,15 +91,24 @@ class FavoritController extends RestfulController
             return $this->responseHasil(404, false, 'Resep favorit tidak ditemukan.');
         }
 
-        $input = $this->request->getJSON(true);
-        if (!is_array($input) || empty($input)) {
-            $input = $this->request->getRawInput();
+        $input = $this->getInputArray();
+
+        $sugar = trim((string) ($input['sugar_level'] ?? $existing['sugar_level']));
+        $ice   = trim((string) ($input['ice_level'] ?? $existing['ice_level']));
+        $size  = trim((string) ($input['size'] ?? $existing['size']));
+
+        if (
+            !in_array($sugar, ['Normal', 'Less', 'No Sugar', 'None'], true) ||
+            !in_array($ice, ['Normal Ice', 'Less Ice', 'No Ice', 'None'], true) ||
+            !in_array($size, ['Regular', 'Large', 'None'], true)
+        ) {
+            return $this->responseHasil(400, false, 'Pilihan kustomisasi favorit tidak valid.');
         }
 
         $favModel->update((int) $id, [
-            'sugar_level' => $input['sugar_level'] ?? $existing['sugar_level'],
-            'ice_level'   => $input['ice_level'] ?? $existing['ice_level'],
-            'size'        => $input['size'] ?? $existing['size'],
+            'sugar_level' => $sugar,
+            'ice_level'   => $ice,
+            'size'        => $size,
         ]);
 
         return $this->responseHasil(200, true, $favModel->find((int) $id));

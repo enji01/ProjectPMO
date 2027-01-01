@@ -77,4 +77,23 @@ class RestfulController extends BaseController
         }
         return in_array($member['role'], $allowedRoles, true);
     }
+
+    /**
+     * [DI LUAR MATERI] Menyeragamkan pembacaan body JSON, POST form, maupun PUT raw input.
+     */
+    protected function getInputArray(): array
+    {
+        $input = $this->request->getJSON(true);
+        if (is_array($input) && !empty($input)) {
+            return $input;
+        }
+
+        $post = $this->request->getPost();
+        if (is_array($post) && !empty($post)) {
+            return $post;
+        }
+
+        $raw = $this->request->getRawInput();
+        return is_array($raw) ? $raw : [];
+    }
 }
