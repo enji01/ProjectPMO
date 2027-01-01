@@ -186,6 +186,7 @@ class _StaffProfilePageState extends State<StaffProfilePage> {
                 leadingIcon: Icons.logout_rounded,
                 onPressed: () async {
                   await LogoutBloc.logout();
+                  widget.cart.kosongkanKeranjang();
                   if (!context.mounted) return;
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(

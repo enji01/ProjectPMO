@@ -47,6 +47,12 @@ class _BaristaOrderDetailPageState extends State<BaristaOrderDetailPage> {
         statusBaru: status,
       );
       if (mounted) setState(() => _pesanan = updated);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengubah status: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _updating = false);
     }

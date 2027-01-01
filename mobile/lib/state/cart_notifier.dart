@@ -110,7 +110,10 @@ class CartNotifier extends ChangeNotifier {
 
   void kosongkanKeranjang() {
     _items.clear();
+    _caraMenikmati = 'Pickup';
+    _nomorMeja = null;
     _promoAktif = null;
+    _metodePembayaran = 'OVO';
     notifyListeners();
   }
 

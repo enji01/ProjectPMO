@@ -26,6 +26,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   List<Ewallet> _wallets = [];
   List<Promo> _promos = [];
   bool _loadingMeta = true;
+  String? _metaError;
   bool _submitting = false;
 
   @override
@@ -35,6 +36,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<void> _loadMeta() async {
+    setState(() {
+      _loadingMeta = true;
+      _metaError = null;
+    });
     try {
       final results = await Future.wait([
         TransaksiBloc.getEwallets(),
@@ -57,8 +62,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
           widget.cart.pilihPromo(cashback);
         }
       }
-    } catch (_) {
-      if (mounted) setState(() => _loadingMeta = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadingMeta = false;
+          _metaError = e.toString();
+        });
+      }
     }
   }
 
@@ -474,6 +484,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               ),
                             ),
                           )
+                        else if (_metaError != null)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.voucherAlertBg,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Gagal memuat saldo E-Wallet & promo. Pastikan server API aktif.',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.error,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _loadMeta,
+                                  child: const Text('Muat Ulang'),
+                                ),
+                              ],
+                            ),
+                          )
                         else
                           Container(
                             decoration: BoxDecoration(
@@ -506,7 +543,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                                 BorderRadius.circular(6),
                                           ),
                                           child: Text(
-                                            w.kodeWallet.substring(0, 3),
+                                            w.kodeWallet.length >= 3
+                                                ? w.kodeWallet.substring(0, 3)
+                                                : w.kodeWallet,
                                             style: const TextStyle(
                                               fontSize: 8.5,
                                               fontWeight: FontWeight.w800,

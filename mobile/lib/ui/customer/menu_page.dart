@@ -14,11 +14,13 @@ import 'package:laksana_coffee/widget/laksana_widgets.dart';
 class MenuPage extends StatefulWidget {
   final CartNotifier cart;
   final String initialChip;
+  final int selectionRevision;
 
   const MenuPage({
     super.key,
     required this.cart,
     this.initialChip = 'Baru',
+    this.selectionRevision = 0,
   });
 
   @override
@@ -48,7 +50,8 @@ class _MenuPageState extends State<MenuPage> {
   @override
   void didUpdateWidget(covariant MenuPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialChip != oldWidget.initialChip &&
+    if ((widget.initialChip != oldWidget.initialChip ||
+            widget.selectionRevision != oldWidget.selectionRevision) &&
         _chips.contains(widget.initialChip)) {
       _activeChip = widget.initialChip;
     }

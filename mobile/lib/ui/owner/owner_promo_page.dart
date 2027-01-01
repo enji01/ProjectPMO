@@ -29,18 +29,26 @@ class _OwnerPromoListPageState extends State<OwnerPromoListPage> {
   }
 
   Future<void> _toggleAktif(Promo p, bool value) async {
-    await TransaksiBloc.simpanPromoOwner(
-      id: p.id,
-      kodePromo: p.kodePromo,
-      judul: p.judul,
-      deskripsi: p.deskripsi,
-      tipePromo: p.tipePromo,
-      nilaiPersen: p.nilaiPersen,
-      maksPotongan: p.maksPotongan,
-      minBelanja: p.minBelanja,
-      isAktif: value,
-    );
-    if (mounted) setState(_load);
+    try {
+      await TransaksiBloc.simpanPromoOwner(
+        id: p.id,
+        kodePromo: p.kodePromo,
+        judul: p.judul,
+        deskripsi: p.deskripsi,
+        tipePromo: p.tipePromo,
+        nilaiPersen: p.nilaiPersen,
+        maksPotongan: p.maksPotongan,
+        minBelanja: p.minBelanja,
+        isAktif: value,
+      );
+      if (mounted) setState(_load);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengubah status promo: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _openForm([Promo? promo]) async {

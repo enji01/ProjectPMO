@@ -26,6 +26,7 @@ class CustomerMainShell extends StatefulWidget {
 class _CustomerMainShellState extends State<CustomerMainShell> {
   late int _currentTab;
   String _selectedMenuChip = 'Baru';
+  int _menuSelectionRevision = 0;
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
   void _openMenuWithFilter(String chip) {
     setState(() {
       _selectedMenuChip = chip;
+      _menuSelectionRevision++;
       _currentTab = 1;
     });
   }
@@ -50,6 +52,7 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
       MenuPage(
         cart: widget.cart,
         initialChip: _selectedMenuChip,
+        selectionRevision: _menuSelectionRevision,
       ),
       RiwayatPesananPage(cart: widget.cart),
       ProfilPage(cart: widget.cart),
